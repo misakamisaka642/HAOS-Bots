@@ -1,7 +1,0 @@
-configuration:
-  update_zip:
-    name: 手动更新 ZIP 文件
-    description: 可选。填写本应用公共配置目录中的官方 Linux x64 ZIP 文件名，留空则不手动导入。
-network:
-  5000/tcp: EasyBot 网页管理面板
-  26990/tcp: Minecraft 服务器桥接

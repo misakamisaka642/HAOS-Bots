@@ -1,11 +1,10 @@
-name: 检查官方更新与 ARM64 构建
+name: LLBot 官方更新与 ARM64 构建
 
 on:
   push:
     branches: [main]
     paths:
       - 'llbot_arm64/**'
-      - 'easybot_original_box64/**'
       - '.github/workflows/update.yml'
       - 'scripts/**'
   schedule:
@@ -26,34 +25,27 @@ jobs:
     steps:
       - name: 获取仓库
         uses: actions/checkout@v4
-      - name: 检查上游版本
+      - name: 检查官方版本
         if: github.event_name != 'push'
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 scripts/check_updates.py
-      - name: 检查封装
+      - name: 校验封装
         run: |
-          python3 -m py_compile easybot_original_box64/prepare_runtime.py easybot_original_box64/extract_release.py scripts/check_updates.py
+          python3 -m py_compile scripts/check_updates.py
           sh -n llbot_arm64/run.sh
-          sh -n easybot_original_box64/run.sh
-      - name: 构建 LLBot ARM64
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch' || success()
+      - name: 构建 ARM64 镜像
         run: |
           if [ "${{ github.event_name }}" = push ] || [ "${{ github.event_name }}" = workflow_dispatch ] || ! git diff --quiet -- llbot_arm64; then
-            docker build --platform linux/arm64 -t haos-llbot:test llbot_arm64
+            docker build --platform linux/arm64 -t haos-test llbot_arm64
           fi
-      - name: 构建 EasyBot ARM64
-        run: |
-          if [ "${{ github.event_name }}" = push ] || [ "${{ github.event_name }}" = workflow_dispatch ] || ! git diff --quiet -- easybot_original_box64; then
-            docker build --platform linux/arm64 -t haos-easybot:test easybot_original_box64
-          fi
-      - name: 提交已通过构建的新版本
+      - name: 提交已通过构建的官方版本
         if: github.event_name != 'push'
         run: |
           if ! git diff --quiet; then
             git config user.name 'github-actions[bot]'
             git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add llbot_arm64/config.yaml llbot_arm64/Dockerfile llbot_arm64/CHANGELOG.md easybot_original_box64/config.yaml easybot_original_box64/Dockerfile easybot_original_box64/CHANGELOG.md
+            git add llbot_arm64/config.yaml llbot_arm64/Dockerfile llbot_arm64/CHANGELOG.md
             git commit -m '同步已通过 ARM64 构建的官方发行版'
             git push
           fi

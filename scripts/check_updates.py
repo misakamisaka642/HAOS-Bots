@@ -36,16 +36,6 @@ def official_llbot():
     return version
 
 
-def official_easybot():
-    # 从官方开发版元数据中读取版本；不接受第三方镜像。
-    # 若元数据结构改变，停止同步而不是猜测版本或 URL。
-    info = get_json("https://files.inectar.cn/d/easybot/dev/latest.json")
-    versions = set(DEV.findall(json.dumps(info, ensure_ascii=False)))
-    if not versions:
-        raise ValueError("EasyBot 官方开发版元数据中没有可识别的版本")
-    return max(versions, key=key)
-
-
 def update(folder, arg, latest):
     app = ROOT / folder
     config = app / "config.yaml"
@@ -69,7 +59,4 @@ def update(folder, arg, latest):
 
 
 if __name__ == "__main__":
-    # 任一检查异常时不发布不完整变更，由维护者查看 Actions 日志。
-    llbot, easybot = official_llbot(), official_easybot()
-    update("llbot_arm64", "LLBOT_VERSION", llbot)
-    update("easybot_original_box64", "EASYBOT_VERSION", easybot)
+    update("llbot_arm64", "LLBOT_VERSION", official_llbot())

@@ -1,7 +1,7 @@
 FROM node:24-alpine
 
 # 使用与 HA 应用版本一致的官方发行版。
-ARG LLBOT_VERSION=9.2.1
+ARG LLBOT_VERSION=9.2.2
 RUN apk add --no-cache python3 ffmpeg tzdata unzip wget ca-certificates tini
 ENV LLBOT_VERSION=${LLBOT_VERSION} \
     TZ=Asia/Tokyo \

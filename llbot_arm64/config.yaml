@@ -1,5 +1,5 @@
 name: LLBot ARM64
-version: "9.2.2"
+version: "9.2.3"
 slug: llbot_arm64
 description: "适用于树莓派及 HAOS ARM64 的 LuckyLilliaBot QQ 机器人，支持 NTQQ、Milky 插件与数据持久化。"
 arch:
